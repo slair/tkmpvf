@@ -1621,6 +1621,7 @@ def get_volume(fp: str) -> int:
 
 def prevent_screensaver():
 	# ~ "Если не хотите тащить в проект C-расширения и D-Bus библиотеки, самый дешёвый вариант без изменения кода — просто вызвать xset s reset вместо xdg-screensaver reset. xset — это крошечная C-программа, которая делает один системный вызов, в отличие от жирного bash-скрипта xdg-screensaver."
+	logd("reseting screensaver")
 	subprocess.run(  # nosec
 		["/usr/bin/xdg-screensaver", "reset"],
 		stdout=subprocess.DEVNULL,
