@@ -1435,10 +1435,13 @@ def on_video_started(pid: int, i_fullscreen=False):
 		ss.append("space")
 		ss.append("ctrl+alt+down")
 
+	opbl = os.path.basename(FPL_VIDEO).lower()
 	if (
 		IS_FOLDER_NEWS
 		and FPL_VIDEO
-		and "информатор" in os.path.basename(FPL_VIDEO)
+		and (
+			"информатор" in opbl or "информер" in opbl or "saintsshow" in opbl
+		)
 	):
 		fs.append("o")
 
