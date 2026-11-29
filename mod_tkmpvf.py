@@ -3,6 +3,21 @@
 from __future__ import annotations
 from typing import Any, Callable, Dict, List, Optional, Union  # noqa:F401
 
+C_WHITE = "#fff0c5"
+C_RED = "#f03232"
+C_RED1 = "#e06565"
+C_GREEN = "#9cad00"
+C_BLUE = "#299be6"
+C_ORANGE = "#ffb30f"
+C_CYAN = "#ffb30f"
+C_MAGENTA = "#e83a94"
+C_YELLOW = "#ffff00"
+C_BLACK = "#36230b"
+C_SELECTED = "#7f6b4c"
+
+# ~ BG_NONE = "#cec0b7"
+FG_NONE = C_BLACK  # "#36230b"
+
 # mypy: disable-error-code="name-defined"
 
 import os
@@ -77,7 +92,8 @@ MAX_ALPHA = 0.75
 DEFAULT_VOLUME = 100
 DEFAULT_FONT_SIZE = 10
 DEFAULT_FONT_FAMILY = "Ubuntu Condensed"
-DEFAULT_FONT = (DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE)
+DEFAULT_FONT = (DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE, "normal")
+DEFAULT_FONT_BOLD = (DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE, "bold")
 CHANGE_FOCUS = False
 EXIT_CODE = -1
 STOP_SCREENSAVER = True
@@ -87,6 +103,8 @@ first_video = True
 FPL_VIDEO = None
 SOUND_DEVICE = 2
 SD_VOLUME = 75
+
+BG_NONE = os.environ.get("COL_SYSTEMBUTTONFACE", "gray85")
 
 hide_cooldown = 4.0  # секунды
 
@@ -2344,7 +2362,7 @@ class Application(tk.Frame):
 			self.do_close_master()
 		elif e.keysym == "F5":
 			self.i_stop_ss.set(not self.i_stop_ss.get())
-			self.cb_stop_ss_changed()
+			# ~ self.cb_stop_ss_changed()
 		elif e.keysym == "F8":
 			self.i_bring_to_front.set(not self.i_bring_to_front.get())
 		elif e.keysym == "F9":
@@ -2773,12 +2791,18 @@ class Application(tk.Frame):
 			bd=1,
 			relief="raised",
 			highlightthickness=0,
-			command=self.cb_stop_ss_changed,
+			# ~ command=self.cb_stop_ss_changed,
 			font=DEFAULT_FONT,
+			activebackground=C_GREEN,
+			activeforeground=C_YELLOW,
+			indicatoron=0,
+			selectcolor=C_GREEN,
 		)
 		self.cb_stop_ss.pack(
 			side="left", fill="y", padx=4, pady=4, ipady=4, ipadx=4
 		)
+		self.i_stop_ss.trace_add("write", self.cb_stop_ss_changed)
+		self.i_stop_ss.set(1)
 
 		self.i_fullscreen = tk.IntVar(
 			value=int(config["global"].get("fullscreen", "0"))
@@ -2883,12 +2907,17 @@ class Application(tk.Frame):
 			offvalue=0,
 			bd=1,
 			relief="raised",
-			command=self.cb_exit_changed,
+			# ~ command=self.cb_exit_changed,
 			font=DEFAULT_FONT,
+			activebackground=C_RED,
+			activeforeground=C_YELLOW,
+			indicatoron=0,
+			selectcolor=C_RED,
 		)
 		self.cb_exit.pack(
 			side="left", fill="y", pady=4, padx=4, ipady=4, ipadx=4
 		)
+		self.i_exit.trace_add("write", self.cb_exit_changed)
 
 		self.i_delseen = tk.IntVar(
 			value=int(config["global"].get("delete_seen_files", "0"))
@@ -2903,12 +2932,17 @@ class Application(tk.Frame):
 			offvalue=0,
 			bd=1,
 			relief="raised",
-			command=self.cb_delseen_changed,
+			# ~ command=self.cb_delseen_changed,
 			font=DEFAULT_FONT,
+			activebackground=C_ORANGE,
+			activeforeground=C_BLACK,
+			indicatoron=0,
+			selectcolor=C_ORANGE,
 		)
 		self.cb_delseen.pack(
 			side="left", fill="y", pady=4, padx=4, ipady=4, ipadx=4
 		)
+		self.i_delseen.trace_add("write", self.cb_delseen_changed)
 
 		self.tpl_clear_skipped = " Очистить %d пропущенных "
 		self.b_clear_skipped = tk.Button(
@@ -3092,9 +3126,18 @@ class Application(tk.Frame):
 			else:
 				self.send_key_to_player("G")
 
-	def cb_stop_ss_changed(self):
+	def cb_stop_ss_changed(self, *args):
+		logd("args=%r", args)
 		self.need_hide = False
 		value = self.i_stop_ss.get()
+		if value == 1:
+			# todo: рисуем включенную кнопку self.cb_stop_ss
+			self.cb_stop_ss.config(
+				bg=C_GREEN, fg=C_YELLOW, font=DEFAULT_FONT_BOLD
+			)
+		else:
+			# todo: рисуем выключенную кнопку self.cb_stop_ss
+			self.cb_stop_ss.config(bg=BG_NONE, fg=FG_NONE, font=DEFAULT_FONT)
 		config_changed = change_config(
 			"global", "stop_screensaver", str(value)
 		)
@@ -3109,15 +3152,35 @@ class Application(tk.Frame):
 			"global", "bring_to_front", str(self.i_bring_to_front.get())
 		)
 
-	def cb_exit_changed(self):
+	def cb_exit_changed(self, *args):
+		logd("args=%r", args)
+		value = self.i_exit.get()
+		if value == 1:
+			# todo: рисуем включенную кнопку self.cb_exit
+			self.cb_exit.config(bg=C_RED1, fg=C_YELLOW, font=DEFAULT_FONT_BOLD)
+			logd('self.cb_exit.config(bg="#e06565")')
+		else:
+			# todo: рисуем выключенную кнопку self.cb_exit
+			# ~ self.cb_exit.config(bg=None)
+			self.cb_exit.config(bg=BG_NONE, fg=FG_NONE, font=DEFAULT_FONT)
+			logd("self.cb_exit.config(bg=None)")
 		# ~ change_config("global", "exit_after_play"
 		# ~ , str(self.i_exit.get()))
 		self.need_hide = False
 
-	def cb_delseen_changed(self):
+	def cb_delseen_changed(self, *args):
 		# ~ change_config("global", "delete_seen_files"
 		# ~ , str(self.i_delseen.get()))
-		pass
+		logd("args=%r", args)
+		value = self.i_delseen.get()
+		if value == 1:
+			# todo: рисуем включенную кнопку self.cb_delseen
+			self.cb_delseen.config(
+				bg=C_ORANGE, fg=C_BLACK, font=DEFAULT_FONT_BOLD
+			)
+		else:
+			# todo: рисуем выключенную кнопку self.cb_delseen
+			self.cb_delseen.config(bg=BG_NONE, fg=FG_NONE, font=DEFAULT_FONT)
 
 	def display_selected(self, event):  # noqa
 		selection = self.cb_display.get()
