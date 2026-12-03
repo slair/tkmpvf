@@ -17,7 +17,6 @@ C_SELECTED = "#7f6b4c"
 
 # ~ BG_NONE = "#cec0b7"
 FG_NONE = C_BLACK  # "#36230b"
-
 # mypy: disable-error-code="name-defined"
 
 import os
@@ -101,7 +100,7 @@ SCREENSAVER_INTERVAL = 60.0
 ACT_WINDOW = None
 first_video = True
 FPL_VIDEO = None
-SOUND_DEVICE = 2
+SOUND_DEVICE = 3
 SD_VOLUME = 75
 
 BG_NONE = os.environ.get("COL_SYSTEMBUTTONFACE", "gray85")
@@ -292,6 +291,15 @@ def set_volume():
 			"·droider·",
 			"·shorts [короткометражки] deeafilm·",
 			"·крайм архив 🔍·",
+			"·мастерская настроения·",
+			"·woodmark·",
+			"·loony·",
+			"·история по чёрному·",
+			"·the люди·",
+			"·brain time·",
+			"·sciencevideolab·",
+			"·wtfакт·",
+			"·geo·",
 		),
 	}
 
@@ -2319,7 +2327,9 @@ class Application(tk.Frame):
 					# ~ os.system("report-videos >/dev/null 2>&1 &")  # nosec
 					self.osd_launched = True
 
-				snd_play_queue(SND_CLICK, mpv_volume=75, ad=SOUND_DEVICE)
+				snd_play_queue(
+					SND_CLICK, mpv_volume=SD_VOLUME, ad=SOUND_DEVICE
+				)
 				state_duration = tpc() - self.my_state_start
 				self.lVideoTitle["text"] = "выход через %.1f" % (
 					TIME_TO_EXIT - state_duration
@@ -2327,7 +2337,9 @@ class Application(tk.Frame):
 
 				self.lStatus["text"] = "Нет video"
 				if state_duration > TIME_TO_EXIT:
-					snd_play_queue(SND_DRUM, mpv_volume=75, ad=SOUND_DEVICE)
+					snd_play_queue(
+						SND_DRUM, mpv_volume=SD_VOLUME, ad=SOUND_DEVICE
+					)
 					# ~ self.master.destroy()
 					self.do_close_master()
 
@@ -3290,13 +3302,13 @@ if __name__ == "__main__":
 	if DONT_DELETE:
 		say_with_queue(
 			"Не буду удалять файлы из этого каталога",
-			mpv_volume=100,
+			mpv_volume=SD_VOLUME,
 			ad=SOUND_DEVICE,
 		)
 	else:
 		say_with_queue(
 			"Просмотренные файлы будут удалены из этого каталога",
-			mpv_volume=100,
+			mpv_volume=SD_VOLUME,
 			ad=SOUND_DEVICE,
 		)
 
