@@ -103,6 +103,11 @@ FPL_VIDEO = None
 SOUND_DEVICE = 3
 SD_VOLUME = 75
 
+PULSE_SPEAKERS = "alsa_output.pci-0000_00_1b.0.analog-stereo"
+PULSE_CS05 = "bluez_sink.1C_0D_E6_BA_CE_B5.a2dp_sink"
+PULSE_TV = "alsa_output.pci-0000_01_00.1.hdmi-stereo"
+PULSE_ALL = "all"
+
 BG_NONE = os.environ.get("COL_SYSTEMBUTTONFACE", "gray85")
 
 hide_cooldown = 4.0  # секунды
@@ -1660,6 +1665,54 @@ def prevent_screensaver():
 	)
 
 
+from dataclasses import dataclass
+
+
+@dataclass
+class Sink:
+	index: int
+	name: str
+	rest: str  # всё остальное: модуль, спека, состояние — как есть
+
+
+def parse_pactl_sinks(output: str) -> list[Sink]:
+	sinks = []
+	for line in output.splitlines():
+		parts = line.split(maxsplit=2)
+		if len(parts) < 2:
+			continue
+		try:
+			index = int(parts[0])
+		except ValueError:
+			continue
+		sinks.append(
+			Sink(
+				index=index,
+				name=parts[1],
+				rest=parts[2] if len(parts) > 2 else "",
+			)
+		)
+	return sinks
+
+
+def is_sink_present(sink_name: str) -> bool:
+	env = os.environ.copy()
+	env["LC_ALL"] = "C"  # добавляем, а не заменяем всё окружение
+	try:
+		result = subprocess.run(  # nosec
+			["pactl", "list", "sinks", "short"],
+			capture_output=True,
+			text=True,
+			check=True,
+			env=env,
+		)
+	except (subprocess.CalledProcessError, FileNotFoundError):
+		return False
+
+	logd("result.stdout=%r", result.stdout)
+	return any(s.name == sink_name for s in parse_pactl_sinks(result.stdout))
+
+
 class Application(tk.Frame):
 	my_state = None
 	player_pid = None
@@ -2082,9 +2135,12 @@ class Application(tk.Frame):
 		if self.i_fullscreen.get() == 1:
 			_cmd_arr.append("-fs")
 		fs_screen = TG_MONITOR if IS_FOLDER_TG else screen
-		_cmd_arr.append(
-			"--audio-device=pulse/alsa_output.pci-0000_01_00.1.hdmi-stereo"
-		)
+		if is_sink_present(PULSE_CS05):
+			_cmd_arr.append(f"--audio-device=pulse/{PULSE_CS05}")
+		elif is_sink_present(PULSE_TV):
+			_cmd_arr.append(f"--audio-device=pulse/{PULSE_TV}")
+		else:
+			_cmd_arr.append(f"--audio-device=pulse/{PULSE_SPEAKERS}")
 		_cmd_arr.append(f"--fs-screen={fs_screen}")
 		_cmd_arr.append("--volume-max=500")
 
