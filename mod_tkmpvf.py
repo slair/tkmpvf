@@ -305,6 +305,7 @@ def set_volume():
 			"·sciencevideolab·",
 			"·wtfакт·",
 			"·geo·",
+			"·парадокс·",
 		),
 	}
 
