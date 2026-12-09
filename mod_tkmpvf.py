@@ -2849,7 +2849,7 @@ class Application(tk.Frame):
 		# ~ value=int(config["global"].get("stop_screensaver", "1"))
 		# ~ )
 
-		self.i_stop_ss = tk.IntVar(value=1)
+		self.i_stop_ss = tk.IntVar(value=0)
 
 		self.cb_stop_ss = tk.Checkbutton(
 			self.f_video,
@@ -2871,7 +2871,7 @@ class Application(tk.Frame):
 			side="left", fill="y", padx=4, pady=4, ipady=4, ipadx=4
 		)
 		self.i_stop_ss.trace_add("write", self.cb_stop_ss_changed)
-		self.i_stop_ss.set(1)
+		self.i_stop_ss.set(0)
 
 		self.i_fullscreen = tk.IntVar(
 			value=int(config["global"].get("fullscreen", "0"))
