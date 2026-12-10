@@ -1368,8 +1368,12 @@ def delay_send_keys(
 			subprocess.run(_cmd)  # nosec
 			logd("finished _cmd=%r", _cmd)
 
-	time.sleep(1)
-	sMPV_WINDOW = get_active_window_xdotool_by_class(player_classes)
+	if first_video:
+		time.sleep(big_sleep * 2)
+	else:
+		time.sleep(1)
+
+	sMPV_WINDOW = get_active_window_wmctrl_by_class(player_classes)
 	if sMPV_WINDOW:
 		send_sequence(first_sequence, sMPV_WINDOW)
 
@@ -1379,7 +1383,7 @@ def delay_send_keys(
 		else:
 			time.sleep(seq_sleep)
 
-		sMPV_WINDOW = get_active_window_xdotool_by_class(player_classes)
+		sMPV_WINDOW = get_active_window_wmctrl_by_class(player_classes)
 		if sMPV_WINDOW:
 			send_sequence(second_sequence, sMPV_WINDOW)
 		else:
@@ -1539,6 +1543,37 @@ def get_active_window_xdotool_by_pid(pid: int):
 	except Exception as e:
 		loge("Получить ID активного окна через xdotool", exc_info=e)
 		return None
+
+
+def get_active_window_wmctrl_by_class(c: str | tuple):
+	try:
+		if not isinstance(c, (list, tuple)):
+			tc = (c,)
+		else:
+			tc = c
+
+		data = None
+		result = subprocess.run(  # nosec
+			["/usr/bin/wmctrl", "-lx"],
+			capture_output=True,
+			text=True,
+		)
+		data = result.stdout.strip().splitlines()
+
+		if data:
+			for item in tc:
+				for line in data:
+					iline = line.split(maxsplit=3)
+					logd("item=%r, iline=%r", item, iline)
+					if item == iline[2]:
+						return iline[0]
+
+		# ~ if res and "\n" in res:
+		# ~ res = res.rsplit("\n", maxsplit=1)[1]
+
+	except Exception as e:
+		loge("Получить ID активного окна через wmctrl", exc_info=e)
+	return None
 
 
 def get_active_window_xdotool_by_class(c: str | tuple):
