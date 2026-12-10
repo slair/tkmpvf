@@ -2938,6 +2938,7 @@ class Application(tk.Frame):
 		)
 		self.i_change_focus.trace_add("write", self.on_i_change_focus_change)
 
+		"""
 		if IS_FOLDER_TG:
 			self.i_change_focus.set("1")
 			global CHANGE_FOCUS
@@ -2946,6 +2947,12 @@ class Application(tk.Frame):
 		else:
 			self.i_change_focus.set("0")
 			self.i_bring_to_front.set("1")
+		"""
+		# fp: менять фокус и показывать окно для всех
+		self.i_change_focus.set("1")
+		global CHANGE_FOCUS
+		CHANGE_FOCUS = bool(self.i_change_focus.get())
+		self.i_bring_to_front.set("0")
 
 		self.cb_change_focus = tk.Checkbutton(
 			self.f_video,
