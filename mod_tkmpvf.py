@@ -18,6 +18,7 @@ C_SELECTED = "#7f6b4c"
 # ~ BG_NONE = "#cec0b7"
 FG_NONE = C_BLACK  # "#36230b"
 # mypy: disable-error-code="name-defined"
+FP_FLAG_DIR = "/dev/shm/flags"  # nosec
 
 import os
 import re
@@ -56,7 +57,7 @@ import translit_pikabu_lp  # noqa добавляем свой язык
 from num2t4ru import num2text  # , num2text_VP
 from mod_monitors import enum_display_monitors
 import mod_helpertk as htk
-from mod_tools import tp, stop  # noqa:F401
+from mod_tools import CZFormatter, tp, stop  # noqa:F401
 
 import mod_xdotool
 
@@ -460,7 +461,8 @@ loge = logger.error
 logc = logger.critical
 
 console_output_handler = logging.StreamHandler(sys.stderr)
-formatter = logging.Formatter(FLNC + BASELOGFORMAT, BASEDTFORMAT)
+# ~ formatter = logging.Formatter(FLNC + BASELOGFORMAT, BASEDTFORMAT)
+formatter = CZFormatter(FLNC + BASELOGFORMAT, BASEDTFORMAT)
 console_output_handler.setFormatter(formatter)
 logger.addHandler(console_output_handler)
 
@@ -469,7 +471,8 @@ if _DEBUG:
 	tp("LOG_FILE_NAME = %r", LOG_FILE_NAME)
 
 fh = logging.FileHandler(LOG_FILE_NAME, encoding="utf-8")
-formatter = logging.Formatter(FLN + BASELOGFORMAT, BASEDTFORMAT)
+# ~ formatter = logging.Formatter(FLN + BASELOGFORMAT, BASEDTFORMAT)
+formatter = CZFormatter(FLN + BASELOGFORMAT, BASEDTFORMAT)
 fh.setFormatter(formatter)
 logger.addHandler(fh)
 
@@ -1560,6 +1563,9 @@ def get_active_window_xdotool_by_class(c: str | tuple):
 		except Exception as e:
 			loge("Получить ID активного окна через xdotool", exc_info=e)
 
+	if res and "\n" in res:
+		res = res.split("\n", maxsplit=1)[0]
+
 	return res
 
 
@@ -1714,6 +1720,28 @@ def is_sink_present(sink_name: str) -> bool:
 	return any(s.name == sink_name for s in parse_pactl_sinks(result.stdout))
 
 
+def get_flag(name: str):
+	fp_flag_name = opj(FP_FLAG_DIR, name)
+	return ope(fp_flag_name)
+
+
+def set_flag(name: str, state: bool):
+	fp_flag_name = opj(FP_FLAG_DIR, name)
+	if state:
+		if not ope(fp_flag_name):
+			with open(fp_flag_name, "w", encoding="utf-8") as f:
+				f.write("%d" % os.getpid())
+			logd(  # type:ignore[name-defined]
+				"created fp_flag_name=%r", fp_flag_name
+			)
+	else:
+		if ope(fp_flag_name):
+			os.unlink(fp_flag_name)
+			logd(  # type:ignore[name-defined]
+				"deleted fp_flag_name=%r", fp_flag_name
+			)
+
+
 class Application(tk.Frame):
 	my_state = None
 	player_pid = None
@@ -1779,6 +1807,7 @@ class Application(tk.Frame):
 
 		self.create_widgets()
 
+		self.master.bind("<KeyPress>", self.on_keydown)
 		self.master.bind("<KeyRelease>", self.on_keyup)
 		self.master.protocol("WM_DELETE_WINDOW", self.do_close_master)  # type:ignore[attr-defined]
 		# ~ self.master.bind('<Enter>'
@@ -2419,6 +2448,12 @@ class Application(tk.Frame):
 				self.win_player.send(key)
 				return True
 		return False
+
+	def on_keydown(self, e):
+		if not self.ready:
+			return
+
+		logd("e=%r", e)
 
 	def on_keyup(self, e):
 		if not self.ready:
@@ -3235,11 +3270,13 @@ class Application(tk.Frame):
 			# todo: рисуем включенную кнопку self.cb_exit
 			self.cb_exit.config(bg=C_RED1, fg=C_YELLOW, font=DEFAULT_FONT_BOLD)
 			logd('self.cb_exit.config(bg="#e06565")')
+			set_flag("tkmpvf-exit", True)
 		else:
 			# todo: рисуем выключенную кнопку self.cb_exit
 			# ~ self.cb_exit.config(bg=None)
 			self.cb_exit.config(bg=BG_NONE, fg=FG_NONE, font=DEFAULT_FONT)
 			logd("self.cb_exit.config(bg=None)")
+			set_flag("tkmpvf-exit", False)
 		# ~ change_config("global", "exit_after_play"
 		# ~ , str(self.i_exit.get()))
 		self.need_hide = False
@@ -3307,7 +3344,8 @@ def main():
 	# done: Загрузка настроек
 	load_config()
 
-	root = tk.Tk()
+	root = tk.Tk(className="tkmpvf")
+	# ~ root.wm_class("tkmpvf", "MainWindow")
 	# ~ MY_WINDOW_ID = root.winfo_id()
 	# ~ root.overrideredirect(1)
 
