@@ -1564,7 +1564,7 @@ def get_active_window_wmctrl_by_class(c: str | tuple):
 			for item in tc:
 				for line in data:
 					iline = line.split(maxsplit=3)
-					logd("item=%r, iline=%r", item, iline)
+					# ~ logd("item=%r, iline=%r", item, iline)
 					if item == iline[2]:
 						return iline[0]
 
