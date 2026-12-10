@@ -96,7 +96,7 @@ DEFAULT_FONT = (DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE, "normal")
 DEFAULT_FONT_BOLD = (DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE, "bold")
 CHANGE_FOCUS = False
 EXIT_CODE = -1
-STOP_SCREENSAVER = True
+STOP_SCREENSAVER = False
 SCREENSAVER_INTERVAL = 60.0
 ACT_WINDOW = None
 first_video = True
@@ -1696,7 +1696,6 @@ def get_volume(fp: str) -> int:
 
 
 def prevent_screensaver():
-	# ~ "Если не хотите тащить в проект C-расширения и D-Bus библиотеки, самый дешёвый вариант без изменения кода — просто вызвать xset s reset вместо xdg-screensaver reset. xset — это крошечная C-программа, которая делает один системный вызов, в отличие от жирного bash-скрипта xdg-screensaver."
 	logd("reseting screensaver")
 	subprocess.run(  # nosec
 		["/usr/bin/xdg-screensaver", "reset"],
