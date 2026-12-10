@@ -1564,7 +1564,7 @@ def get_active_window_xdotool_by_class(c: str | tuple):
 			loge("Получить ID активного окна через xdotool", exc_info=e)
 
 	if res and "\n" in res:
-		res = res.split("\n", maxsplit=1)[0]
+		res = res.rsplit("\n", maxsplit=1)[1]
 
 	return res
 
