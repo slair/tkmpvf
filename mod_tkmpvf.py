@@ -102,7 +102,7 @@ ACT_WINDOW = None
 first_video = True
 FPL_VIDEO = None
 SOUND_DEVICE = 3
-SD_VOLUME = 75
+SD_VOLUME = 100
 
 PULSE_SPEAKERS = "alsa_output.pci-0000_00_1b.0.analog-stereo"
 PULSE_CS05 = "bluez_sink.1C_0D_E6_BA_CE_B5.a2dp_sink"
