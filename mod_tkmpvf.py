@@ -231,8 +231,8 @@ IS_FOLDER_NEWS = False
 IS_FOLDER_GAMES = False
 
 
-BASE_TPL_VOLUME_DAY = 80
-BASE_TPL_VOLUME_NIGHT = 75
+BASE_TPL_VOLUME_DAY = 90
+BASE_TPL_VOLUME_NIGHT = 80
 
 BASE_TPL_VOLUME = BASE_TPL_VOLUME_DAY
 
@@ -273,6 +273,7 @@ def set_volume():
 			"·marmok·",
 			"·eugenesagaz·",
 			"·странное местечко·",
+			"·kreosan ·",
 		),
 		BASE_TPL_VOLUME - 10: (
 			"·kuplinov ► play·",
@@ -290,7 +291,6 @@ def set_volume():
 			"·point on the map точка на карте·",
 			"·raychez·",
 			"·japan source·",
-			"·kreosan ·",
 			"·kugas travel·",
 			"·зомби чез·",
 			"·greengrass·",
@@ -1353,7 +1353,7 @@ def delay_send_keys(
 
 	seq_sleep = 0.2
 	big_sleep = 5.0
-	player_classes = ("mpv", "gl.mpv")
+	player_classes = ("mpv", "vdpau.mpv", "gl.mpv")
 
 	def send_sequence(sequence, window_id):
 		for k in sequence:
@@ -3237,7 +3237,12 @@ class Application(tk.Frame):
 			self.send_key_to_player(chr(27))
 		elif LINUX:
 			os.system(
-				"wmctrl -v -x -c gl || wmctrl -v -x  -c xv || wmctrl -v -x  -c mpv || killall mpv || killall -9 mpv"
+				"wmctrl -v -x -c vdpau.mpv || "
+				"wmctrl -v -x -c gl.mpv || "
+				"wmctrl -v -x  -c xv.mpv || "
+				"wmctrl -v -x  -c mpv || "
+				"killall mpv || "
+				"killall -9 mpv"
 			)  # nosec
 		start_exit = tpc()
 		# ~ while self.player_pid and psutil.pid_exists(self.player_pid):
