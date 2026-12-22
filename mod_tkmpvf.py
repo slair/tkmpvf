@@ -102,7 +102,7 @@ ACT_WINDOW = None
 first_video = True
 FPL_VIDEO = None
 SOUND_DEVICE = 3
-SD_VOLUME = 100
+SD_VOLUME = 90
 
 PULSE_SPEAKERS = "alsa_output.pci-0000_00_1b.0.analog-stereo"
 PULSE_CS05 = "bluez_sink.1C_0D_E6_BA_CE_B5.a2dp_sink"
@@ -261,20 +261,20 @@ def set_volume():
 		TPL_VOLUME = BASE_TPL_VOLUME
 
 	D_VOLUMES = {
-		BASE_TPL_VOLUME - 25: (
+		BASE_TPL_VOLUME - 10: (
 			"·failarmy·",
 			"·hài vô đối·",
 			"·holic unknowns·",
 			"·funniest animals ever·",
 			"·unusualvideos·",
 		),
-		BASE_TPL_VOLUME - 20: (
+		BASE_TPL_VOLUME - 0: (
 			"·marmok·",
 			"·eugenesagaz·",
 			"·странное местечко·",
 			"·kreosan ·",
 		),
-		BASE_TPL_VOLUME - 10: (
+		BASE_TPL_VOLUME - 0: (
 			"·kuplinov ► play·",
 			"·alexander polyak·",
 			"·vert dider·",
@@ -1351,7 +1351,7 @@ def delay_send_keys(
 	global first_video
 
 	seq_sleep = 0.2
-	big_sleep = 5.0
+	big_sleep = 2.0
 	player_classes = ("mpv", "vdpau.mpv", "gl.mpv")
 
 	def send_sequence(sequence, window_id):
@@ -1367,12 +1367,19 @@ def delay_send_keys(
 			subprocess.run(_cmd)  # nosec
 			logd("finished _cmd=%r", _cmd)
 
-	if first_video:
-		time.sleep(big_sleep * 2)
-	else:
-		time.sleep(1)
-
 	sMPV_WINDOW = get_active_window_wmctrl_by_class(player_classes)
+	count = 10
+	while not sMPV_WINDOW:
+		if first_video:
+			time.sleep(big_sleep)
+		else:
+			time.sleep(0.5)
+		sMPV_WINDOW = get_active_window_wmctrl_by_class(player_classes)
+		count -= 1
+		logd("> count=%r, sMPV_WINDOW=%r", count, sMPV_WINDOW)
+		if count < 0:
+			break
+
 	if sMPV_WINDOW:
 		send_sequence(first_sequence, sMPV_WINDOW)
 
