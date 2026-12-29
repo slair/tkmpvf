@@ -3,6 +3,8 @@
 from __future__ import annotations
 from typing import Any, Callable, Dict, List, Optional, Union  # noqa:F401
 
+NIGHT_LOOK = True
+
 C_WHITE = "#fff0c5"
 C_RED = "#f03232"
 C_RED1 = "#e06565"
@@ -1473,9 +1475,15 @@ def on_video_started(pid: int, i_fullscreen=False):
 	)
 
 	if not i_fullscreen:  # noqa
+		if NIGHT_LOOK:
+			fs.append("F5")
+
 		fs.append("space")
 		# ~ fs.append("f")
 		fs.append("ctrl+alt+right")
+
+		if NIGHT_LOOK:
+			fs.append("ctrl+alt+right")
 
 		ss.append("space")
 		ss.append("ctrl+alt+down")
@@ -1490,6 +1498,7 @@ def on_video_started(pid: int, i_fullscreen=False):
 	):
 		fs.append("o")
 
+	# todo: окно двигать надо через WID
 	delay_send_keys(pid, fs, ss)
 
 	focus_restore()
