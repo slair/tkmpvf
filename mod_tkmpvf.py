@@ -3,8 +3,6 @@
 from __future__ import annotations
 from typing import Any, Callable, Dict, List, Optional, Union  # noqa:F401
 
-NIGHT_LOOK = True
-
 C_WHITE = "#fff0c5"
 C_RED = "#f03232"
 C_RED1 = "#e06565"
@@ -34,6 +32,8 @@ import gettext
 import logging
 import tempfile
 import threading
+
+NIGHT_LOOK = os.path.exists("/dev/shm/flags/tkmpvf-night-look")  # nosec
 
 # ~ import traceback
 import subprocess  # nosec
@@ -312,7 +312,9 @@ def set_volume():
 	}
 
 
-TG_MONITOR = 1
+MONITOR_UP = 0
+MONITOR_LEFT = 1
+MONITOR_RIGHT = 2
 
 if cd.endswith("/_tg all"):
 	IS_FOLDER_TG = True
@@ -1361,8 +1363,19 @@ def delay_send_keys(
 			time.sleep(seq_sleep)
 			if k == "ctrl+alt+right":
 				_cmd = ["winmove.py", "--right", "--id", window_id]
+			elif k == "ctrl+alt+left":
+				_cmd = ["winmove.py", "--left", "--id", window_id]
+			elif k == "ctrl+alt+up":
+				_cmd = ["winmove.py", "--up", "--id", window_id]
 			elif k == "ctrl+alt+down":
 				_cmd = ["winmove.py", "--down", "--id", window_id]
+			elif k == "Sleep":
+				_cmd = [
+					"winmove.py",
+					"--next-monitor-center",
+					"--id",
+					window_id,
+				]
 			else:
 				_cmd = ["xdotool", "key", "--window", window_id, k]
 			logd("starting _cmd=%r", _cmd)
@@ -1484,6 +1497,7 @@ def on_video_started(pid: int, i_fullscreen=False):
 
 		if NIGHT_LOOK:
 			fs.append("ctrl+alt+right")
+			fs.append("Sleep")
 
 		ss.append("space")
 		ss.append("ctrl+alt+down")
@@ -2213,7 +2227,7 @@ class Application(tk.Frame):
 		_cmd_arr = [PLAYER_BINARY]
 		if self.i_fullscreen.get() == 1:
 			_cmd_arr.append("-fs")
-		fs_screen = TG_MONITOR if IS_FOLDER_TG else screen
+		fs_screen = MONITOR_LEFT if IS_FOLDER_TG else screen
 		if is_sink_present(PULSE_CS05):
 			_cmd_arr.append(f"--audio-device=pulse/{PULSE_CS05}")
 		elif is_sink_present(PULSE_TV):
@@ -2227,8 +2241,13 @@ class Application(tk.Frame):
 			_cmd_arr.append("--brightness=16")
 		if FASTER_SPEED:
 			_cmd_arr.append("--speed=1.33")
-		if IS_FOLDER_TG:
-			_cmd_arr.append(f"--screen={TG_MONITOR}")
+
+		if NIGHT_LOOK:
+			if IS_FOLDER_TG:
+				_cmd_arr.append(f"--screen={MONITOR_LEFT}")
+		else:
+			if IS_FOLDER_TG:
+				_cmd_arr.append(f"--screen={MONITOR_RIGHT}")
 
 		volume_ = get_volume(self.fp_video)
 		_cmd_arr.append(f"--volume={volume_}")
@@ -2236,6 +2255,7 @@ class Application(tk.Frame):
 		_cmd_arr.append("--")
 		_cmd_arr.append(self.fp_video)
 		logd("_cmd_arr=%r", _cmd_arr)
+		logd("> _cmd=%r", " ".join(_cmd_arr))
 
 		po = subprocess.Popen(  # nosec
 			_cmd_arr,
