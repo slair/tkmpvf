@@ -233,8 +233,8 @@ IS_FOLDER_NEWS = False
 IS_FOLDER_GAMES = False
 
 
-BASE_TPL_VOLUME_DAY = 90
-BASE_TPL_VOLUME_NIGHT = 80
+BASE_TPL_VOLUME_DAY = 100
+BASE_TPL_VOLUME_NIGHT = 90
 
 BASE_TPL_VOLUME = BASE_TPL_VOLUME_DAY
 
@@ -2244,10 +2244,10 @@ class Application(tk.Frame):
 
 		if NIGHT_LOOK:
 			if IS_FOLDER_TG:
-				_cmd_arr.append(f"--screen={MONITOR_LEFT}")
+				_cmd_arr.append(f"--screen={MONITOR_RIGHT}")
 		else:
 			if IS_FOLDER_TG:
-				_cmd_arr.append(f"--screen={MONITOR_RIGHT}")
+				_cmd_arr.append(f"--screen={MONITOR_LEFT}")
 
 		volume_ = get_volume(self.fp_video)
 		_cmd_arr.append(f"--volume={volume_}")
